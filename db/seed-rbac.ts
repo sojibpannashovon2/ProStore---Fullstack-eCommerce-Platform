@@ -46,11 +46,40 @@ const MATRIX: Record<UserRole, string[]> = {
   super_admin: [],
 }
 
-const ACCOUNTS: { name: string; email: string; role: UserRole; password: string }[] = [
-  { name: "Customer One", email: "customer@kinora.com", role: "customer", password: "Customer@2026" },
-  { name: "Seller One", email: "seller@kinora.com", role: "seller", password: "Seller@2026" },
-  { name: "Admin One", email: "admin@kinora.com", role: "admin", password: "Admin@2026" },
-  { name: "Super Admin", email: "superadmin@kinora.com", role: "super_admin", password: "Kinora@2026Super!" },
+type SeedAccount = {
+  name: string
+  email: string
+  role: UserRole
+  password?: string
+}
+
+// Credentials come from environment variables. Accounts without a password
+// are skipped (fail-safe) instead of shipping hardcoded passwords.
+const ACCOUNTS: SeedAccount[] = [
+  {
+    name: "Customer One",
+    email: process.env.SEED_CUSTOMER_EMAIL ?? "customer@kinora.com",
+    role: "customer",
+    password: process.env.SEED_CUSTOMER_PASSWORD,
+  },
+  {
+    name: "Seller One",
+    email: process.env.SEED_SELLER_EMAIL ?? "seller@kinora.com",
+    role: "seller",
+    password: process.env.SEED_SELLER_PASSWORD,
+  },
+  {
+    name: "Admin One",
+    email: process.env.SEED_ADMIN_EMAIL ?? "admin@kinora.com",
+    role: "admin",
+    password: process.env.SEED_ADMIN_PASSWORD,
+  },
+  {
+    name: "Super Admin",
+    email: process.env.SEED_SUPER_ADMIN_EMAIL ?? "superadmin@kinora.com",
+    role: "super_admin",
+    password: process.env.SEED_SUPER_ADMIN_PASSWORD,
+  },
 ]
 
 async function main() {
@@ -82,6 +111,12 @@ async function main() {
   }
 
   for (const acc of ACCOUNTS) {
+    if (!acc.password) {
+      console.warn(
+        `[seed-rbac] Skipping ${acc.role} (${acc.email}): set SEED_*_PASSWORD to seed it.`,
+      )
+      continue
+    }
     const password = await hash(acc.password, 12)
     const existing = await prisma.user.findUnique({
       where: { email: acc.email },

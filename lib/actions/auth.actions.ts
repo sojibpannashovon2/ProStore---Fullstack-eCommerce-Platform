@@ -11,6 +11,11 @@ import { prisma } from "@/db/prisma"
 import { hash } from "@/lib/encrypt"
 import { formatError } from "@/lib/utils"
 import { signInFormSchema, signUpFormSchema } from "@/lib/validators"
+import {
+  consumeVerificationToken,
+  createVerificationToken,
+  sendEmail,
+} from "@/lib/auth/tokens"
 
 function getCallbackUrl(formData: FormData) {
   const callbackUrl = formData.get("callbackUrl")
@@ -105,4 +110,110 @@ export async function signOutUser() {
   //   console.warn("No cart found for deletion.")
   // }
   await signOut()
+}
+
+// Request a password reset email
+export async function requestPasswordReset(
+  prevState: unknown,
+  formData: FormData,
+): Promise<ActionReturn> {
+  try {
+    const email = String(formData.get("email") ?? "").trim()
+    if (!email) return { success: false, message: "Email is required" }
+
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true, isDeleted: true },
+    })
+    // Always report success to avoid account enumeration.
+    if (user && !user.isDeleted) {
+      const token = await createVerificationToken(`reset:${user.id}`)
+      const link = `${process.env.NEXT_PUBLIC_SERVER_URL}/reset-password?token=${token}&id=${user.id}`
+      await sendEmail(
+        email,
+        "Reset your Kinora password",
+        `Use the link below to reset your password (valid 30 minutes):\n${link}`,
+      )
+    }
+    return { success: true, message: "If the email exists, a reset link was sent" }
+  } catch (error) {
+    if (isRedirectError(error)) throw error
+    return { success: false, message: "Could not process request" }
+  }
+}
+
+// Reset the password using a token
+export async function resetPassword(
+  prevState: unknown,
+  formData: FormData,
+): Promise<ActionReturn> {
+  try {
+    const id = String(formData.get("id") ?? "")
+    const token = String(formData.get("token") ?? "")
+    const password = String(formData.get("password") ?? "")
+    const confirmPassword = String(formData.get("confirmPassword") ?? "")
+
+    if (!id || !token) return { success: false, message: "Invalid reset link" }
+    if (password.length < 6) return { success: false, message: "Password too short" }
+    if (password !== confirmPassword)
+      return { success: false, message: "Passwords don't match" }
+
+    const valid = await consumeVerificationToken(`reset:${id}`, token)
+    if (!valid) return { success: false, message: "Reset link expired" }
+
+    await prisma.user.update({
+      where: { id },
+      data: { password: await hash(password), tokenVersion: { increment: 1 } },
+    })
+    return { success: true, message: "Password updated. You can sign in now." }
+  } catch (error) {
+    if (isRedirectError(error)) throw error
+    return { success: false, message: "Could not reset password" }
+  }
+}
+
+// Resend email verification
+export async function resendVerificationEmail(
+  email: string,
+): Promise<ActionReturn> {
+  try {
+    if (!email) return { success: false, message: "Email is required" }
+    const user = await prisma.user.findUnique({
+      where: { email },
+      select: { id: true, emailVerified: true, isDeleted: true },
+    })
+    if (!user || user.isDeleted || user.emailVerified)
+      return { success: false, message: "Email already verified or not found" }
+    const token = await createVerificationToken(`verify:${user.id}`)
+    const link = `${process.env.NEXT_PUBLIC_SERVER_URL}/verify-email?token=${token}&id=${user.id}`
+    await sendEmail(
+      email,
+      "Verify your Kinora email",
+      `Confirm your email with this link:\n${link}`,
+    )
+    return { success: true, message: "Verification email sent" }
+  } catch {
+    return { success: false, message: "Could not send verification email" }
+  }
+}
+
+// Verify email using a token
+export async function verifyEmail(
+  prevState: unknown,
+  formData: FormData,
+): Promise<ActionReturn> {
+  try {
+    const id = String(formData.get("id") ?? "")
+    const token = String(formData.get("token") ?? "")
+    if (!id || !token) return { success: false, message: "Invalid verification link" }
+    const valid = await consumeVerificationToken(`verify:${id}`, token)
+    if (!valid) return { success: false, message: "Verification link expired" }
+    await prisma.user.update({
+      where: { id },
+      data: { emailVerified: new Date() },
+    })
+    return { success: true, message: "Email verified" }
+  } catch {
+    return { success: false, message: "Could not verify email" }
+  }
 }

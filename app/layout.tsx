@@ -7,6 +7,7 @@ import { Providers } from "@/providers"
 
 import { APP_DESCRIPTION, APP_NAME, SERVER_URL } from "@/constants"
 import type { Locale } from "@/lib/i18n/translations"
+import { ConsentBanner } from "@/components/consent-banner"
 
 const inter = Inter({ subsets: ["latin"] })
 
@@ -43,6 +44,7 @@ export default async function RootLayout({
           dangerouslySetInnerHTML={{ __html: organizationData }}
         />
         <Providers locale={locale}>{children}</Providers>
+        <ConsentBanner />
       </body>
     </html>
   )

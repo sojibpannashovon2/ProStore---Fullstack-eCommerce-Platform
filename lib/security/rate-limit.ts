@@ -12,6 +12,39 @@ export interface RateLimitResult {
   retryAfterMs: number
 }
 
+// Optional distributed limiter backed by Upstash Redis REST. When the env
+// vars are absent, callers fall back to the in-memory limiter above.
+export async function rateLimitAsync(
+  key: string,
+  limit: number,
+  windowMs: number,
+): Promise<RateLimitResult> {
+  const url = process.env.UPSTASH_REDIS_REST_URL
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN
+  if (!url || !token) return rateLimit(key, limit, windowMs)
+
+  try {
+    const windowSec = Math.max(1, Math.ceil(windowMs / 1000))
+    const res = await fetch(`${url}/pipeline`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+      body: JSON.stringify([
+        ["INCR", key],
+        ["EXPIRE", key, windowSec],
+      ]),
+    })
+    const data = (await res.json()) as Array<{ result: number }>
+    const count = Number(data?.[0]?.result ?? 0)
+    return {
+      ok: count <= limit,
+      remaining: Math.max(0, limit - count),
+      retryAfterMs: count > limit ? windowSec * 1000 : 0,
+    }
+  } catch {
+    return rateLimit(key, limit, windowMs)
+  }
+}
+
 export function rateLimit(
   key: string,
   limit: number,

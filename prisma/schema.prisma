@@ -185,6 +185,8 @@ model User {
   lastLoginIp          String?
   lastLoginLocation    String?
   tokenVersion         Int                 @default(0)
+  twoFactorSecret      String?
+  twoFactorEnabled     Boolean             @default(false)
   createdBy            String?             @db.Uuid
   updatedBy            String?             @db.Uuid
   deletedAt            DateTime?           @db.Timestamp(6)

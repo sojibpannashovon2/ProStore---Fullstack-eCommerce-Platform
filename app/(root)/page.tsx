@@ -4,7 +4,6 @@ import { ProductCarousel } from "@/app/(root)/product/[slug]/_components/product
 import { ProductList } from "@/app/(root)/product/[slug]/_components/product-list"
 
 import { getHomeSections } from "@/lib/actions/product.actions"
-import { APP_NAME, SERVER_URL } from "@/constants"
 
 import { DealCountdown } from "./_components/deal-countdown"
 import { IconBoxes } from "./_components/icon-boxes"
@@ -27,20 +26,8 @@ export const metadata: Metadata = {
 export default async function HomePage() {
   const sections = await getHomeSections()
 
-  const organizationStructuredData = JSON.stringify({
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: APP_NAME,
-    url: SERVER_URL,
-    logo: new URL("/images/kinora-logo.png", SERVER_URL).toString(),
-  }).replace(/</g, "\\u003c")
-
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: organizationStructuredData }}
-      />
       <ProductSection1 data={sections[0]} title="Featured" />
       <ProductSection2 data={sections[1]} title="Trending Now" />
       <ProductSection3 data={sections[2]} title="New Arrivals" />

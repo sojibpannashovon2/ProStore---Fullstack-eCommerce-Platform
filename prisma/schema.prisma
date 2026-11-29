@@ -88,6 +88,7 @@ model Product {
   @@index([rating], map: "Product_rating_idx")
   @@index([sellerId, createdAt], map: "Product_sellerId_createdAt_idx")
   @@index([categoryId, createdAt], map: "Product_categoryId_createdAt_idx")
+  @@index([categoryId, isApproved, price], map: "Product_categoryId_isApproved_price_idx")
   @@index([brandId, createdAt], map: "Product_brandId_createdAt_idx")
   @@index([isApproved, createdAt], map: "Product_isApproved_createdAt_idx")
   @@index([isDeleted], map: "Product_isDeleted_idx")

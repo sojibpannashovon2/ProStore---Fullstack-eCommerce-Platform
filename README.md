@@ -47,6 +47,7 @@ Kinora is a production-grade, multi-vendor eCommerce platform built with **Next.
 - Product management (view/create/edit/soft-delete) with approval workflow.
 - Order management, coupons, categories, seller applications.
 - User management with activity status, online/offline, login history, status changes.
+- Create users (Admin and SuperAdmin) with role assignment; Admins can assign User/Seller, SuperAdmins can assign any role.
 - **Deleted Items** page (SuperAdmin only) and **Security** page.
 
 ### Seller Dashboard
@@ -76,6 +77,7 @@ Roles: **User (customer)**, **Seller**, **Admin**, **SuperAdmin**. Permissions a
 | Reassign product ownership (with reason) | | | | ✓ |
 | View product edit history | | own (latest) | latest | full |
 | Manage users (status, role, delete) | | | users/sellers | everyone |
+| Create user | | | users/sellers | any role |
 | Assign Admin/SuperAdmin role | | | | ✓ |
 | View activity & login history | own | own | all | all |
 | View Deleted Items / restore / permanent | | | | ✓ |

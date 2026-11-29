@@ -21,7 +21,9 @@ import {
 } from "@/lib/auth-guard"
 import { formatError } from "@/lib/utils"
 import { canAssignRole } from "@/lib/rbac"
+import { hash } from "@/lib/encrypt"
 import {
+  createUserSchema,
   paymentMethodSchema,
   shippingAddressSchema,
   updateProfileSchema,
@@ -267,6 +269,65 @@ export async function deleteUser(id: string) {
     return {
       success: true,
       message: "User deleted successfully",
+    }
+  } catch (error) {
+    return {
+      success: false,
+      message: formatError(error),
+    }
+  }
+}
+
+// Create a user (admin / super admin)
+export async function createUser(
+  user: z.infer<typeof createUserSchema>,
+): Promise<ActionReturn> {
+  try {
+    const actor = await assertPermission("users.manage")
+    const parsed = createUserSchema.parse(user)
+
+    if (!canAssignRole(actor.role, parsed.role)) {
+      throw new Error("Your role cannot assign that role")
+    }
+
+    const existing = await prisma.user.findUnique({
+      where: { email: parsed.email },
+      select: { id: true },
+    })
+    if (existing) throw new Error("A user with that email already exists")
+
+    const hashedPassword = await hash(parsed.password)
+
+    await prisma.$transaction(async (tx) => {
+      const newUser = await tx.user.create({
+        data: {
+          name: parsed.name,
+          email: parsed.email,
+          password: hashedPassword,
+          role: parsed.role,
+          createdBy: actor.id,
+        },
+        select: { id: true },
+      })
+      await tx.auditLog.create({
+        data: {
+          actorId: actor.id,
+          actorRole: actor.role,
+          action: "create",
+          targetType: "user",
+          targetId: newUser.id,
+          newValue: { role: parsed.role, name: parsed.name, email: parsed.email },
+        },
+      })
+      return newUser
+    })
+
+    revalidatePath("/admin/users")
+    updateTag("all-users")
+
+    return {
+      success: true,
+      message: "User created successfully",
     }
   } catch (error) {
     return {

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="420" viewBox="0 0 1100 420" fill="none">
+  <rect width="1100" height="420" rx="24" fill="#F8FAFC"/>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="15" fill="#1E1B4B">
+    <rect x="40" y="60" width="200" height="70" rx="12" fill="#EDE9FE" stroke="#7C3AED"/>
+    <text x="140" y="100" text-anchor="middle">Buyer / Seller / Admin</text>
+
+    <rect x="300" y="60" width="200" height="70" rx="12" fill="#E0F2FE" stroke="#0EA5E9"/>
+    <text x="400" y="100" text-anchor="middle">Vercel Edge / CDN</text>
+
+    <rect x="560" y="60" width="220" height="70" rx="12" fill="#EDE9FE" stroke="#7C3AED"/>
+    <text x="670" y="100" text-anchor="middle">Next.js App Router</text>
+
+    <rect x="560" y="180" width="220" height="70" rx="12" fill="#CCFBF1" stroke="#14B8A6"/>
+    <text x="670" y="220" text-anchor="middle">Neon PostgreSQL</text>
+
+    <rect x="560" y="300" width="220" height="70" rx="12" fill="#FEF3C7" stroke="#F59E0B"/>
+    <text x="670" y="340" text-anchor="middle">Image Storage (S3 / DB)</text>
+
+    <rect x="850" y="120" width="200" height="70" rx="12" fill="#FCE7F3" stroke="#EC4899"/>
+    <text x="950" y="160" text-anchor="middle">Stripe / PayPal / SSLCommerz</text>
+
+    <rect x="850" y="240" width="200" height="70" rx="12" fill="#F1F5F9" stroke="#64748B"/>
+    <text x="950" y="280" text-anchor="middle">Resend Email</text>
+  </g>
+  <g stroke="#6366F1" stroke-width="2" fill="none">
+    <path d="M240 95h60"/>
+    <path d="M500 95h60"/>
+    <path d="M670 130v50"/>
+    <path d="M670 250v50"/>
+    <path d="M780 95h70"/>
+    <path d="M780 275h70"/>
+  </g>
+</svg>

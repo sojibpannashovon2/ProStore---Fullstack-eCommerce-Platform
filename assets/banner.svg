@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="320" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7C3AED"/>
+      <stop offset="0.5" stop-color="#6366F1"/>
+      <stop offset="1" stop-color="#06B6D4"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="320" rx="28" fill="url(#bg)"/>
+  <g opacity="0.18" fill="#FFFFFF">
+    <circle cx="1020" cy="80" r="120"/>
+    <circle cx="1120" cy="240" r="90"/>
+    <circle cx="160" cy="260" r="110"/>
+  </g>
+  <text x="80" y="150" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="64" font-weight="700" fill="#FFFFFF">Kinora</text>
+  <text x="80" y="205" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="26" fill="#EDE9FE">Multi-vendor eCommerce Platform</text>
+  <text x="80" y="250" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="20" fill="#C7D2FE">Next.js 16 · React 19 · Prisma · PostgreSQL · Tailwind v4</text>
+</svg>

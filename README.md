@@ -22,6 +22,39 @@
 
 > **Single-file reference** for architecture, features, security, database, environment, SEO and performance, deployment, operations, development workflow, decisions and roadmap.
 
+## ✅ Implemented upgrades (Phases 1–4)
+
+This section records the hardening and market-readiness work applied to the codebase. Items marked **adapter** are env-driven and degrade gracefully (stub/log) when credentials are absent.
+
+### Phase 1 — Security & launch blockers
+- **Seed credentials via env**: `db/seed-rbac.ts` reads `SEED_*_EMAIL` / `SEED_*_PASSWORD`; accounts without a password are skipped (no hardcoded creds).
+- **Security headers** in `next.config.ts`: HSTS, `X-Content-Type-Options`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, CSP (Report-Only).
+- **TOTP 2FA**: `lib/auth/totp.ts` (pure `node:crypto`), `User.twoFactorSecret` / `twoFactorEnabled`, and `setupTwoFactor` / `verifyTwoFactor` / `disableTwoFactor` actions (admin/super_admin).
+- **Password reset & email verification**: token helpers (`lib/auth/tokens.ts`), actions, and pages `/forgot-password`, `/reset-password`, `/verify-email`.
+- **Distributed rate limiting**: `rateLimitAsync` in `lib/security/rate-limit.ts` uses Upstash Redis REST when configured, else in-memory fallback.
+- **Legal pages**: `/privacy`, `/terms`, `/returns`, `/shipping`, `/contact`.
+
+### Phase 2 — SEO
+- **Organization JSON-LD** in the root layout; **Product + BreadcrumbList JSON-LD** on product pages (existing).
+- **Google Merchant feed**: `/api/feeds/google-merchant` (id, title, description, link, image_link, availability, price in BDT, condition, brand).
+- **Sitemap** excludes soft-deleted products and includes legal pages; `robots.ts` blocks private areas.
+
+### Phase 3 — Performance & infrastructure
+- Composite index `Product(categoryId, isApproved, price)` (migration applied).
+- `vercel.json` pins functions to Singapore (`sin1`).
+- Existing: S3/DB image storage with `next/image`, ISR + `revalidateTag`, hot-path indexes.
+
+### Phase 4 — Bangladesh market readiness (adapters)
+- **Payments** (`lib/payments`): bKash (tokenized), Nagad, SSLCommerz, COD adapters + `getConfiguredGateways()`.
+- **Courier** (`lib/courier`): Pathao, Steadfast, RedX adapters.
+- **Notifications** (`lib/notifications`): SMS, WhatsApp Business, and rate-limited COD OTP (console stub when unconfigured).
+- **Locations** (`lib/locations/bd` + `/api/locations`): Division→District cascade, BD phone validation (`01XXXXXXXXX`), courier zone mapping.
+- **Shipping** (`lib/shipping/tiered`): free-shipping threshold (৳1,500) + zone fees (Dhaka ৳70 / sub ৳100 / outside ৳140).
+- **Verified reviews** (`lib/reviews/verified`): delivered-order check helper.
+- **Consent-gated analytics**: `ConsentBanner` in the root layout; GA4 loads only after consent.
+
+> Not altered (to protect existing flows): URL `/en` `/bn` route migration, enforcing 2FA at sign-in, and rewiring the current checkout to the new adapters/courier/COD-OTP UI.
+
 ## 📊 At a glance
 
 | 👥 Roles | 🤖 AI intents | 💳 Payments | 🌍 Languages | 🔐 Safety nets |
@@ -131,6 +164,7 @@
 <li><a href="#s7-6">7.6 Storage (images)</a></li>
 <li><a href="#s7-7">7.7 AI (optional local)</a></li>
 <li><a href="#s7-8">7.8 Email</a></li>
+<li><a href="#s7-9">7.9 Integrations (Phase 4 adapters)</a></li>
 </ul>
 </details>
 
@@ -957,6 +991,23 @@ Images are stored in the database (`StoredImage`) by default and served from `/a
 |---|---|
 | `RESEND_API_KEY` | Resend API key (receipts and security alerts) |
 | `SENDER_EMAIL` | Sender address |
+
+<a id="s7-9"></a>
+
+### 🔌 7.9 Integrations (Phase 4 adapters, all optional)
+
+| Variable | Description |
+|---|---|
+| `BKASH_APP_KEY` / `BKASH_APP_SECRET` / `BKASH_BASE_URL` | bKash tokenized checkout |
+| `NAGAD_MERCHANT_ID` / `NAGAD_PRIVATE_KEY` / `NAGAD_BASE_URL` | Nagad |
+| `PATHOA_CLIENT_ID` / `PATHOA_CLIENT_SECRET` / `PATHOA_USERNAME` / `PATHOA_PASSWORD` / `PATHOA_STORE_ID` | Pathao courier |
+| `STEADFAST_API_KEY` / `STEADFAST_SECRET_KEY` | Steadfast courier |
+| `REDX_API_KEY` / `REDX_BASE_URL` | RedX courier |
+| `SMS_PROVIDER_URL` / `SMS_PROVIDER_KEY` | BD SMS gateway (OTP, order updates) |
+| `WHATSAPP_TOKEN` / `WHATSAPP_PHONE_ID` | WhatsApp Business messages |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | Distributed rate limiting |
+| `NEXT_PUBLIC_GA_ID` | GA4 (loaded only after consent) |
+| `SEED_*_EMAIL` / `SEED_*_PASSWORD` | Seed account credentials |
 
 <p align="right"><a href="#top">⬆️ Back to top</a></p>
 
